@@ -1,78 +1,57 @@
 const jwt = require("jsonwebtoken")
 const userModel = require("../models/user.model")
 
+const renderLoginError = (res, status, error) => {
+    return res.status(status).render("login", {
+        title: "Login",
+        error
+    })
+}
 
-const authArtist = (async (req, res, next) => {
-
-    const token = req.cookies.token
+const requireRole = (role) => async (req, res, next) => {
+    const token = req.cookies && req.cookies.token
 
     if (!token) {
-        return res.status(401).json({ message: "Unauthorized" })
+        return renderLoginError(res, 401, "Please log in to continue")
+    }
+
+    let decoded
+    try {
+        decoded = jwt.verify(token, process.env.JWT_SECRET)
+    } catch (error) {
+        res.clearCookie("token")
+        return renderLoginError(res, 401, "Your session is invalid or expired. Please log in again")
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET)
-
-        if (decoded.role !== "artist") {
-            return res.status(403).json({ message: "Forbidden" })
-        }
-
         const user = await userModel
             .findById(decoded.id)
             .select("username email role")
 
         if (!user) {
-            return res.status(401).json({ message: "Unauthorized" })
+            res.clearCookie("token")
+            return renderLoginError(res, 401, "Your account could not be found. Please log in again")
         }
 
-        if (user.role !== "artist") { 
-            return res.status(403).json({ message: "Forbidden" })
-        }
-
-        req.user = user
-        return next()
-
-    }
-    catch (err) {
-        return res.status(401).json({ message: "Unauthorized" })
-    }
-
-})
-
-const authUser = (async (req, res, next) => {
-
-    const token = req.cookies.token
-
-    if (!token) {
-        return res.status(401).json({ message: "Unauthorized" })
-    }
-
-    try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET)
-
-        if (decoded.role !== "user") {
-            return res.status(403).json({ message: "Forbidden" })
-        }
-
-        const user = await userModel
-            .findById(decoded.id)
-            .select("username email role")
-
-        if (!user) {
-            return res.status(401).json({ message: "Unauthorized" })
-        }
-
-        if (user.role !== "user") { 
-            return res.status(403).json({ message: "Forbidden" })
+        if (user.role !== role) {
+            return res.status(403).render("error", {
+                title: "Access denied",
+                message: "You do not have permission to view this dashboard"
+            })
         }
 
         req.user = user
         return next()
+    } catch (error) {
+        console.error("Authentication middleware failed:", error)
+        return res.status(500).render("error", {
+            title: "Server error",
+            message: "Could not verify your account. Please try again later"
+        })
     }
-    catch (err) {
-        return res.status(401).json({ message: "Unauthorized" })
-    }
+}
 
-})
+const authArtist = requireRole("artist")
+const authUser = requireRole("user")
 
 module.exports = { authArtist, authUser }

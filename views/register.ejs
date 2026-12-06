@@ -8,6 +8,10 @@
 <body>
   <h1>Create a TuneShelf account</h1>
 
+  <% if (error) { %>
+    <p role="alert"><%= error %></p>
+  <% } %>
+
   <form action="/api/auth/register" method="post">
     <label for="username">Username</label>
     <input id="username" name="username" type="text" required>

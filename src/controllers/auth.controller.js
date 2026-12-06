@@ -1,160 +1,134 @@
 const userModel = require("../models/user.model")
 const jwt = require("jsonwebtoken")
 const bcrypt = require("bcryptjs")
-const { default: mongoose } = require("mongoose")
 
-const registerUser = (async (req, res) => {
+const renderFormError = (res, status, view, title, error) => {
+    return res.status(status).render(view, { title, error })
+}
 
-    const { username, email, password, confirmPassword, role = "user" } = req.body
+const registerUser = async (req, res) => {
+    const { username, email, password, confirmPassword, role = "user" } = req.body || {}
 
     if (!username || !email || !password || !confirmPassword) {
-        return res.status(400).json({ message: "All fields are required" })
+        return renderFormError(res, 400, "register", "Register", "All fields are required")
     }
 
     if (password !== confirmPassword) {
-        return res.status(400).json({ message: "Password and Confirm Password do not match" })
+        return renderFormError(res, 400, "register", "Register", "Password and confirm password do not match")
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-        return res.status(400).json({ message: "Invalid email format" })
+        return renderFormError(res, 400, "register", "Register", "Invalid email format")
     }
 
     const usernameRegex = /^[a-zA-Z0-9_]{3,30}$/;
     if (!usernameRegex.test(username)) {
-        return res.status(400).json({ message: "Invalid username format. It should be alphanumeric and can include underscores, with a length between 3 to 30 characters." })
+        return renderFormError(
+            res,
+            400,
+            "register",
+            "Register",
+            "Username must be 3 to 30 characters and contain only letters, numbers, or underscores."
+        )
     }
 
-
-    const isUserALreadyExist = await userModel.findOne({
-
-        $or: [
-            { username },
-            { email }
-        ]
-
-    })
-
-    if (isUserALreadyExist) {
-        return res.status(400).json({ message: "User already exists" })
+    if (!["user", "artist"].includes(role)) {
+        return renderFormError(res, 400, "register", "Register", "Please select a valid role")
     }
 
-    const hash = await bcrypt.hash(password, 10)
+    try {
+        const isUserAlreadyExist = await userModel.findOne({
+            $or: [
+                { username },
+                { email }
+            ]
+        })
 
-    const user = await userModel.create({
-        username,
-        email,
-        password: hash,
-        role
-    })
+        if (isUserAlreadyExist) {
+            return renderFormError(res, 409, "register", "Register", "Username or email already exists")
+        }
 
-    const token = jwt.sign(
-        {
-            id: user._id,
-            role: user.role
-        },
-        process.env.JWT_SECRET
-    )
+        const hash = await bcrypt.hash(password, 10)
 
-    res.cookie("token", token)
+        const user = await userModel.create({
+            username,
+            email,
+            password: hash,
+            role
+        })
 
-    // if (user.role === "user") {
-    //     return res.status(201).render("user/dashboard", {
-    //         title: "Dashboard",
-    //         user: {
-    //             id: user._id,
-    //             username: user.username,
-    //             email: user.email,
-    //             role: user.role
-    //         }
-    //     })
-    // }
-    // return res.status(201).render("artist/dashboard", {
-    //     title: "Dashboard",
-    //     user: {
-    //         id: user._id,
-    //         username: user.username,
-    //         email: user.email,
-    //         role: user.role
-    //     }
-    // })
-    return res.redirect(
-        303,
-        user.role === "user" ? "/user/dashboard" : "/artist/dashboard"
-    )
-})
+        const token = jwt.sign(
+            {
+                id: user._id,
+                role: user.role
+            },
+            process.env.JWT_SECRET
+        )
 
+        res.cookie("token", token)
+        return res.redirect(
+            303,
+            user.role === "user" ? "/user/dashboard" : "/artist/dashboard"
+        )
+    } catch (error) {
+        if (error.code === 11000) {
+            return renderFormError(res, 409, "register", "Register", "Username or email already exists")
+        }
 
-const loginUser = (async (req, res) => {
+        console.error("Registration failed:", error)
+        return renderFormError(res, 500, "register", "Register", "Could not create your account. Please try again.")
+    }
+}
 
-    const { username, email, password } = req.body
+const loginUser = async (req, res) => {
+    const { username, email, password } = req.body || {}
 
-    const user = await userModel.findOne({
-
-        $or: [
-            { username },
-            { email }
-        ]
-
-    })
-
-    if (!user) {
-        return res.status(400).json({ message: "User does not exist" })
+    if ((!username && !email) || !password) {
+        return renderFormError(res, 400, "login", "Login", "Enter your username or email and password")
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password)
+    try {
+        const user = await userModel.findOne({
+            $or: [
+                { username },
+                { email }
+            ]
+        })
 
-    if (!isPasswordValid) {
-        return res.status(400).json({ message: "Invalid password" })
+        if (!user) {
+            return renderFormError(res, 401, "login", "Login", "Username/email or password is incorrect")
+        }
+
+        const isPasswordValid = await bcrypt.compare(password, user.password)
+
+        if (!isPasswordValid) {
+            return renderFormError(res, 401, "login", "Login", "Username/email or password is incorrect")
+        }
+
+        const token = jwt.sign(
+            {
+                id: user._id,
+                role: user.role
+            },
+            process.env.JWT_SECRET
+        )
+
+        res.cookie("token", token)
+        return res.redirect(
+            303,
+            user.role === "user" ? "/user/dashboard" : "/artist/dashboard"
+        )
+    } catch (error) {
+        console.error("Login failed:", error)
+        return renderFormError(res, 500, "login", "Login", "Could not log you in. Please try again.")
     }
+}
 
-
-    const token = jwt.sign(
-        {
-            id: user._id,
-            role: user.role
-        },
-        process.env.JWT_SECRET
-    )
-
-    res.cookie("token", token)
-
-    // if (user.role === "user") {
-    //     return res.status(200).render("user/dashboard", {
-    //         title: "Dashboard",
-    //         user: {
-    //             id: user._id,
-    //             username: user.username,
-    //             email: user.email,
-    //             role: user.role
-    //         }
-    //     })
-    // }
-    // return res.status(200).render("artist/dashboard", {
-    //     title: "Dashboard",
-    //     user: {
-    //         id: user._id,
-    //         username: user.username,
-    //         email: user.email,
-    //         role: user.role
-    //     }
-    // })
-
-    return res.redirect(
-        303,
-        user.role === "user" ? "/user/dashboard" : "/artist/dashboard"
-    )
-
-})
-
-const logoutUser = (async (req, res) => {
-
+const logoutUser = async (req, res) => {
     res.clearCookie("token")
-
     return res.redirect(303, "/api/auth/login")
-    
-})
-
+}
 
 
 module.exports = { registerUser, loginUser, logoutUser }
