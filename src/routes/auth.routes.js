@@ -7,7 +7,13 @@ router.post("/register", authController.registerUser)
 router.post("/login", authController.loginUser)
 router.post("/logout", authController.logoutUser)
 
+router.get("/login", (req, res) => {
+    return res.render("login", { title: "Login" })
+})
 
+router.get("/register", (req, res) => {
+    return res.render("register", { title: "Register" })
+})
 
 
 module.exports = router

@@ -7,11 +7,11 @@ const registerUser = (async (req, res) => {
 
     const { username, email, password, confirmPassword, role = "user" } = req.body
 
-    if(!username || !email || !password || !confirmPassword){
+    if (!username || !email || !password || !confirmPassword) {
         return res.status(400).json({ message: "All fields are required" })
     }
 
-    if(password !== confirmPassword){
+    if (password !== confirmPassword) {
         return res.status(400).json({ message: "Password and Confirm Password do not match" })
     }
 
@@ -29,13 +29,13 @@ const registerUser = (async (req, res) => {
     const isUserALreadyExist = await userModel.findOne({
 
         $or: [
-            {username},
-            {email}
+            { username },
+            { email }
         ]
-        
+
     })
 
-    if(isUserALreadyExist){
+    if (isUserALreadyExist) {
         return res.status(400).json({ message: "User already exists" })
     }
 
@@ -58,31 +58,53 @@ const registerUser = (async (req, res) => {
 
     res.cookie("token", token)
 
-    return res.status(201).json({ message: "User registered successfully", user })
-    
+    // if (user.role === "user") {
+    //     return res.status(201).render("user/dashboard", {
+    //         title: "Dashboard",
+    //         user: {
+    //             id: user._id,
+    //             username: user.username,
+    //             email: user.email,
+    //             role: user.role
+    //         }
+    //     })
+    // }
+    // return res.status(201).render("artist/dashboard", {
+    //     title: "Dashboard",
+    //     user: {
+    //         id: user._id,
+    //         username: user.username,
+    //         email: user.email,
+    //         role: user.role
+    //     }
+    // })
+    return res.redirect(
+        303,
+        user.role === "user" ? "/user/dashboard" : "/artist/dashboard"
+    )
 })
 
 
 const loginUser = (async (req, res) => {
 
     const { username, email, password } = req.body
-    
+
     const user = await userModel.findOne({
 
         $or: [
-            {username},
-            {email}
+            { username },
+            { email }
         ]
-        
+
     })
-    
-    if(!user){
+
+    if (!user) {
         return res.status(400).json({ message: "User does not exist" })
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password)
 
-    if(!isPasswordValid){
+    if (!isPasswordValid) {
         return res.status(400).json({ message: "Invalid password" })
     }
 
@@ -97,24 +119,40 @@ const loginUser = (async (req, res) => {
 
     res.cookie("token", token)
 
-    return res.status(200).json({
-        message: "User logged in successfully",
-        user:{
-            id: user._id,
-            username: user.username,
-            email: user.email,
-            role: user.role
-        }
-    })
+    // if (user.role === "user") {
+    //     return res.status(200).render("user/dashboard", {
+    //         title: "Dashboard",
+    //         user: {
+    //             id: user._id,
+    //             username: user.username,
+    //             email: user.email,
+    //             role: user.role
+    //         }
+    //     })
+    // }
+    // return res.status(200).render("artist/dashboard", {
+    //     title: "Dashboard",
+    //     user: {
+    //         id: user._id,
+    //         username: user.username,
+    //         email: user.email,
+    //         role: user.role
+    //     }
+    // })
+
+    return res.redirect(
+        303,
+        user.role === "user" ? "/user/dashboard" : "/artist/dashboard"
+    )
 
 })
 
 const logoutUser = (async (req, res) => {
 
-    res.clearCookie("token")    
+    res.clearCookie("token")
 
-    return res.status(200).json({ message: "User logged out successfully" })
-
+    return res.redirect(303, "/api/auth/login")
+    
 })
 
 

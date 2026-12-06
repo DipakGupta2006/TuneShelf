@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - TuneShelf</title>
+</head>
+<body>
+  <h1>Create a TuneShelf account</h1>
+
+  <form action="/api/auth/register" method="post">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" required>
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required>
+
+    <label for="confirmPassword">Confirm password</label>
+    <input id="confirmPassword" name="confirmPassword" type="password" required>
+
+    <label for="role">Role</label>
+    <select id="role" name="role" required>
+      <option value="user">User</option>
+      <option value="artist">Artist</option>
+    </select>
+
+    <button type="submit">Register</button>
+  </form>
+
+  <p><a href="/">Back to home</a></p>
+</body>
+</html>
