@@ -29,4 +29,13 @@ router.get("/list", authMiddleware.authArtist, async (req, res) => {
     })
 })
 
+router.get("/userMusicList", authMiddleware.authUser, async (req, res) => {
+    const musics = await musicModel.find().populate("artist", "username")
+
+    return res.render("user/userMusicList", {
+        title: "Music Library",
+        musics
+    })
+})   
+
 module.exports = router

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - TuneShelf</title>
+</head>
+<body>
+  <h1><%= title %></h1>
+
+  <% if (musics.length === 0) { %>
+    <p>Abhi koi music available nahi hai.</p>
+  <% } else { %>
+    <ul>
+      <% musics.forEach((music) => { %>
+        <li>
+          <h2><%= music.title %></h2>
+          <audio controls preload="none" src="<%= music.uri %>">
+            Your browser does not support audio playback.
+          </audio>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <a href="/user/dashboard">Back to dashboard</a>
+</body>
+</html>   
