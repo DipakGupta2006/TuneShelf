@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Music - TuneShelf</title>
+</head>
+<body>
+  <h1>Upload a song</h1>
+
+  <form action="/api/music/upload" method="post" enctype="multipart/form-data">
+    <label for="title">Song title</label>
+    <input id="title" name="title" type="text" required>
+
+    <label for="music">Audio file</label>
+    <input id="music" name="music" type="file" accept="audio/*" required>
+
+    <button type="submit">Upload</button>
+  </form>
+
+  <p><a href="/artist/dashboard">Back to dashboard</a></p>
+</body>
+</html>

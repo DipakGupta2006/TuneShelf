@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - TuneShelf</title>
+</head>
+<body>
+  <h1><%= title %></h1>
+
+  <% if (musics.length === 0) { %>
+    <p>Abhi aapne koi music upload nahi kiya.</p>
+  <% } else { %>
+    <ul>
+      <% musics.forEach((music) => { %>
+        <li>
+          <h2><%= music.title %></h2>
+          <audio controls src="<%= music.uri %>">
+            Your browser does not support audio playback.
+          </audio>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <p><a href="/api/music/upload">Upload another song</a></p>
+  <p><a href="/artist/dashboard">Back to dashboard</a></p>
+</body>
+</html>
