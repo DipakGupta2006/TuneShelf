@@ -2,30 +2,167 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>
-        <%= title %> - TuneShelf artist
-    </title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b12">
+  <title><%= title %> - TuneShelf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b12;
+      --surface: #11111b;
+      --card: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f4f4f8;
+      --muted: #a2a2b5;
+      --accent: #1ed760;
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+      --font-head: "Sora", "Inter", system-ui, sans-serif;
+      --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: radial-gradient(ellipse at 12% 0%, rgba(139,92,246,.16), transparent 34rem),
+        radial-gradient(ellipse at 90% 50%, rgba(30,215,96,.08), transparent 30rem), var(--bg);
+      color: var(--text);
+      font: 16px/1.6 var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+    .container { width: min(1120px, 92%); margin: 0 auto; }
+    .nav { border-bottom: 1px solid var(--border); background: rgba(11,11,18,.78); backdrop-filter: blur(16px); }
+    .nav-inner { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font: 800 1.25rem var(--font-head); letter-spacing: -.03em; }
+    .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: linear-gradient(135deg,var(--accent),var(--purple)); color: #04130a; font-size: 1.2rem; }
+    .nav-links { display: flex; align-items: center; gap: 10px; }
+    .nav-link, .logout {
+      min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
+      padding: 9px 15px; border: 1px solid var(--border); border-radius: 999px;
+      background: rgba(255,255,255,.045); color: var(--muted); font-size: .88rem;
+      transition: .2s; cursor: pointer;
+    }
+    .nav-link:hover, .logout:hover { border-color: rgba(30,215,96,.45); color: var(--text); background: rgba(30,215,96,.08); }
+    .logout { border-color: transparent; background: var(--accent); color: #04130a; font-weight: 700; }
+    .logout:hover { background: #45e77b; color: #04130a; }
+    main { padding: 54px 0 76px; }
+    .hero {
+      position: relative; overflow: hidden; padding: clamp(28px,5vw,56px);
+      border: 1px solid var(--border); border-radius: 28px;
+      background: radial-gradient(ellipse at 85% 20%,rgba(139,92,246,.25),transparent 42%),
+        linear-gradient(135deg,rgba(30,215,96,.1),rgba(255,255,255,.025) 55%),var(--surface);
+    }
+    .eyebrow { color: var(--accent); font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1,h2,h3 { font-family: var(--font-head); line-height: 1.2; letter-spacing: -.035em; }
+    h1 { max-width: 760px; margin-top: 12px; font-size: clamp(2rem,5vw,3.5rem); }
+    .highlight { color: var(--accent); }
+    .hero p { max-width: 650px; margin-top: 14px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .button {
+      min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border: 1px solid transparent; border-radius: 999px;
+      font-weight: 700; transition: transform .2s, background .2s, border-color .2s;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .primary { background: var(--accent); color: #04130a; }
+    .secondary { border-color: var(--border); background: var(--card); }
+    .section-head { margin: 44px 0 18px; }
+    .section-head h2 { font-size: clamp(1.35rem,3vw,1.8rem); }
+    .section-head p { margin-top: 6px; color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+    .card {
+      min-height: 190px; padding: 24px; border: 1px solid var(--border); border-radius: 22px;
+      background: var(--card); transition: transform .2s,border-color .2s,background .2s;
+    }
+    .card-link:hover .card { transform: translateY(-4px); border-color: rgba(30,215,96,.4); background: rgba(30,215,96,.055); }
+    .card-icon { width: 46px; height: 46px; display: grid; place-items: center; margin-bottom: 20px; border-radius: 15px; background: rgba(30,215,96,.12); color: var(--accent); font-size: 1.4rem; }
+    .card h3 { font-size: 1.15rem; }
+    .card p { margin-top: 7px; color: var(--muted); font-size: .94rem; }
+    .account { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    .account-item { padding: 17px 19px; border: 1px solid var(--border); border-radius: 16px; background: rgba(255,255,255,.025); overflow-wrap: anywhere; }
+    .account-item span { display: block; color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .account-item strong { display: block; margin-top: 5px; font-size: .95rem; }
+    @media (max-width: 760px) {
+      .nav-inner { flex-wrap: wrap; padding: 12px 0; }
+      .nav-links { width: 100%; justify-content: flex-end; gap: 7px; }
+      .nav-link,.logout { min-height: 38px; padding: 7px 11px; font-size: .8rem; }
+      main { padding-top: 34px; }
+      .cards,.account { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition: none !important; } }
+  </style>
 </head>
 
 <body>
-    <h1>Welcome, <%= user.username %>!</h1>
-    <p>Your account has been created successfully. artist</p>
+  <nav class="nav" aria-label="Artist navigation">
+    <div class="container nav-inner">
+      <a href="/artist/dashboard" class="brand" aria-label="TuneShelf artist dashboard">
+        <span class="brand-mark" aria-hidden="true">♫</span>TuneShelf
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="/api/music/list">My music</a>
+        <a class="nav-link" href="/api/music/upload">Upload music</a>
+        <form action="/api/auth/logout" method="post">
+          <button class="logout" type="submit">Log out</button>
+        </form>
+      </div>
+    </div>
+  </nav>
 
-    <h2>Your account</h2>
-    <p>Username: <%= user.username %>
-    </p>
-    <p>Email: <%= user.email %>
-    </p>
-    <p>Role: <%= user.role %>
-    </p>
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">Artist dashboard</span>
+      <h1>Welcome, <span class="highlight"><%= user.username %></span>.</h1>
+      <p>Share your sound with TuneShelf listeners. Upload new tracks and keep your music catalogue in one place.</p>
+      <div class="actions">
+        <a class="button primary" href="/api/music/upload">Upload a song <span aria-hidden="true">↑</span></a>
+        <a class="button secondary" href="/api/music/list">Manage my music</a>
+      </div>
+    </section>
 
-    <form action="/api/auth/logout" method="post">
-        <button type="submit">Logout</button>
-    </form>
+    <section aria-labelledby="toolsTitle">
+      <div class="section-head">
+        <h2 id="toolsTitle">Your artist tools</h2>
+        <p>Manage your uploads and listen to your published tracks.</p>
+      </div>
+      <div class="cards">
+        <a class="card-link" href="/api/music/upload">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">↑</div>
+            <h3>Upload music</h3>
+            <p>Add a song title and audio file to publish a new track.</p>
+          </article>
+        </a>
+        <a class="card-link" href="/api/music/list">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">♫</div>
+            <h3>My music</h3>
+            <p>View and play the songs you have uploaded.</p>
+          </article>
+        </a>
+      </div>
+    </section>
 
-    <a href="/api/music/upload">Upload a song</a>
+    <section aria-labelledby="accountTitle">
+      <div class="section-head">
+        <h2 id="accountTitle">Account details</h2>
+        <p>Your TuneShelf artist profile.</p>
+      </div>
+      <div class="account">
+        <div class="account-item"><span>Username</span><strong><%= user.username %></strong></div>
+        <div class="account-item"><span>Email</span><strong><%= user.email %></strong></div>
+        <div class="account-item"><span>Account type</span><strong><%= user.role %></strong></div>
+      </div>
+    </section>
+  </main>
 </body>
 
 </html>

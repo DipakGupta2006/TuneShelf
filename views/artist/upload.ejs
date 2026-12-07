@@ -1,23 +1,126 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Upload Music - TuneShelf</title>
+  <meta name="theme-color" content="#0b0b12">
+  <title><%= title %> - TuneShelf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0b0b12; --surface:#11111b; --card:rgba(255,255,255,.05); --border:rgba(255,255,255,.1);
+      --text:#f4f4f8; --muted:#a2a2b5; --accent:#1ed760; --purple:#8b5cf6; --danger:#f87171;
+      --font-head:"Sora","Inter",system-ui,sans-serif; --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; overflow-x:hidden; background:radial-gradient(ellipse at 15% 0%,rgba(139,92,246,.16),transparent 34rem),var(--bg); color:var(--text); font:16px/1.6 var(--font-body); -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    button { font:inherit; cursor:pointer; }
+    .container { width:min(1120px,92%); margin:0 auto; }
+    .nav { border-bottom:1px solid var(--border); background:rgba(11,11,18,.78); backdrop-filter:blur(16px); }
+    .nav-inner { min-height:74px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; font:800 1.25rem var(--font-head); letter-spacing:-.03em; }
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; border-radius:11px; background:linear-gradient(135deg,var(--accent),var(--purple)); color:#04130a; font-size:1.2rem; }
+    .nav-links { display:flex; align-items:center; gap:10px; }
+    .nav-link,.logout { min-height:42px; display:inline-flex; align-items:center; justify-content:center; padding:9px 15px; border:1px solid var(--border); border-radius:999px; background:rgba(255,255,255,.045); color:var(--muted); font-size:.88rem; transition:.2s; cursor:pointer; }
+    .nav-link:hover,.logout:hover { border-color:rgba(30,215,96,.45); background:rgba(30,215,96,.08); color:var(--text); }
+    .logout { border-color:transparent; background:var(--accent); color:#04130a; font-weight:700; }
+    .logout:hover { background:#45e77b; color:#04130a; }
+    main { padding:52px 0 76px; }
+    .upload-card { width:min(100%,760px); margin:0 auto; padding:clamp(24px,5vw,48px); border:1px solid var(--border); border-radius:28px; background:radial-gradient(ellipse at 85% 0%,rgba(139,92,246,.16),transparent 42%),linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--surface); box-shadow:0 28px 80px rgba(0,0,0,.35); }
+    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    h1,h2 { font-family:var(--font-head); line-height:1.2; letter-spacing:-.035em; }
+    h1 { margin-top:9px; font-size:clamp(2rem,5vw,3rem); }
+    .intro { margin-top:10px; color:var(--muted); }
+    .field { margin-top:24px; }
+    label { display:block; margin-bottom:8px; color:#d5d5df; font-size:.9rem; font-weight:600; }
+    input[type="text"],input[type="file"] { width:100%; min-height:50px; padding:13px 15px; border:1px solid var(--border); border-radius:14px; background:rgba(0,0,0,.25); color:var(--text); font:inherit; }
+    input[type="text"]:focus,input[type="file"]:focus { outline:2px solid rgba(30,215,96,.65); outline-offset:2px; }
+    input[type="file"]::file-selector-button { margin-right:12px; padding:8px 12px; border:0; border-radius:9px; background:rgba(30,215,96,.14); color:var(--accent); font:600 .85rem var(--font-body); cursor:pointer; }
+    .hint { margin-top:8px; color:var(--muted); font-size:.83rem; }
+    .selected-file { min-height:1.4em; margin-top:8px; color:var(--accent); font-size:.88rem; overflow-wrap:anywhere; }
+    .submit { min-height:48px; display:inline-flex; align-items:center; justify-content:center; gap:9px; margin-top:28px; padding:12px 22px; border:0; border-radius:999px; background:var(--accent); color:#04130a; font-weight:800; transition:transform .2s,background .2s; }
+    .submit:hover { transform:translateY(-2px); background:#45e77b; }
+    .submit:disabled { opacity:.7; cursor:wait; transform:none; }
+    .form-links { display:flex; flex-wrap:wrap; gap:18px; margin-top:24px; color:var(--muted); font-size:.9rem; }
+    .form-links a:hover { color:var(--accent); }
+    @media (max-width:760px) { .nav-inner { flex-wrap:wrap; padding:12px 0; } .nav-links { width:100%; justify-content:flex-end; gap:7px; } .nav-link,.logout { min-height:38px; padding:7px 11px; font-size:.8rem; } }
+    @media (max-width:520px) { main { padding-top:32px; } .upload-card { border-radius:22px; } .submit { width:100%; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
+  </style>
 </head>
+
 <body>
-  <h1>Upload a song</h1>
+  <nav class="nav" aria-label="Artist navigation">
+    <div class="container nav-inner">
+      <a href="/artist/dashboard" class="brand" aria-label="TuneShelf artist dashboard">
+        <span class="brand-mark" aria-hidden="true">♫</span>TuneShelf
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="/api/music/list">My music</a>
+        <a class="nav-link" href="/api/music/upload" aria-current="page">Upload music</a>
+        <form action="/api/auth/logout" method="post">
+          <button class="logout" type="submit">Log out</button>
+        </form>
+      </div>
+    </div>
+  </nav>
 
-  <form action="/api/music/upload" method="post" enctype="multipart/form-data">
-    <label for="title">Song title</label>
-    <input id="title" name="title" type="text" required>
+  <main class="container">
+    <section class="upload-card">
+      <span class="eyebrow">Artist studio</span>
+      <h1>Upload a song</h1>
+      <p class="intro">Add a title and choose an audio file to publish a track to your library.</p>
 
-    <label for="music">Audio file</label>
-    <input id="music" name="music" type="file" accept="audio/*" required>
+      <form action="/api/music/upload" method="post" enctype="multipart/form-data" id="uploadForm">
+        <div class="field">
+          <label for="title">Song title</label>
+          <input id="title" name="title" type="text" maxlength="120" placeholder="e.g. Golden Hour" required>
+        </div>
 
-    <button type="submit">Upload</button>
-  </form>
+        <div class="field">
+          <label for="music">Audio file</label>
+          <input id="music" name="music" type="file" accept="audio/*" required>
+          <p class="hint">Choose an audio file from your device.</p>
+          <p class="selected-file" id="selectedFile" aria-live="polite"></p>
+        </div>
 
-  <p><a href="/artist/dashboard">Back to dashboard</a></p>
+        <button class="submit" id="submitButton" type="submit">Upload track <span aria-hidden="true">↑</span></button>
+      </form>
+
+      <div class="form-links">
+        <a href="/api/music/list">View my music</a>
+        <a href="/artist/dashboard">Back to dashboard</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const musicInput = document.getElementById("music");
+    const selectedFile = document.getElementById("selectedFile");
+    const uploadForm = document.getElementById("uploadForm");
+    const submitButton = document.getElementById("submitButton");
+
+    musicInput.addEventListener("change", () => {
+      const file = musicInput.files[0];
+      selectedFile.textContent = file ? `${file.name} · ${(file.size / 1048576).toFixed(1)} MB` : "";
+    });
+
+    uploadForm.addEventListener("submit", () => {
+      submitButton.disabled = true;
+      submitButton.textContent = "Uploading…";
+    });
+
+    window.addEventListener("pageshow", () => {
+      submitButton.disabled = false;
+      submitButton.innerHTML = 'Upload track <span aria-hidden="true">↑</span>';
+    });
+  </script>
 </body>
+
 </html>

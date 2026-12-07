@@ -36,6 +36,46 @@ router.get("/userMusicList", authMiddleware.authUser, async (req, res) => {
         title: "Music Library",
         musics
     })
-})   
+})
+
+router.get("/:id", authMiddleware.authArtist, async (req, res) => {
+    const music = await musicModel
+        .findOne({
+            _id: req.params.id,
+            artist: req.user._id
+        })
+        .populate("artist", "username")
+
+    if (!music) {
+        return res.status(404).render("error", {
+            title: "Music not found",
+            message: "Song nahi mila."
+        })
+    }
+
+    return res.render("artist/music-details", {
+        title: music.title,
+        music
+    })
+})
+
+
+router.get("/user/:id", authMiddleware.authUser, async (req, res) => {
+    const music = await musicModel
+        .findById(req.params.id)
+        .populate("artist", "username")
+
+    if (!music) {
+        return res.status(404).render("error", {
+            title: "Music not found",
+            message: "Ye song nahi mila."
+        })
+    }
+
+    return res.render("user/music-details", {
+        title: music.title,
+        music
+    })
+})
 
 module.exports = router

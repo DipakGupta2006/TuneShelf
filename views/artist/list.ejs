@@ -1,29 +1,147 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b12">
   <title><%= title %> - TuneShelf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0b0b12; --surface:#11111b; --card:rgba(255,255,255,.045); --border:rgba(255,255,255,.09);
+      --text:#f4f4f8; --muted:#a2a2b5; --accent:#1ed760; --purple:#8b5cf6; --pink:#ec4899;
+      --font-head:"Sora","Inter",system-ui,sans-serif; --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      min-height:100vh; overflow-x:hidden;
+      background:radial-gradient(ellipse at 12% 0%,rgba(139,92,246,.14),transparent 34rem),
+        radial-gradient(ellipse at 92% 38%,rgba(30,215,96,.08),transparent 28rem),var(--bg);
+      color:var(--text); font:16px/1.6 var(--font-body); -webkit-font-smoothing:antialiased;
+    }
+    a { color:inherit; text-decoration:none; }
+    button { font:inherit; cursor:pointer; }
+    .container { width:min(1120px,92%); margin:0 auto; }
+    .nav { border-bottom:1px solid var(--border); background:rgba(11,11,18,.78); backdrop-filter:blur(16px); }
+    .nav-inner { min-height:74px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; font:800 1.25rem var(--font-head); letter-spacing:-.03em; }
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; border-radius:11px; background:linear-gradient(135deg,var(--accent),var(--purple)); color:#04130a; font-size:1.2rem; }
+    .nav-links { display:flex; align-items:center; gap:10px; }
+    .nav-link,.logout { min-height:42px; display:inline-flex; align-items:center; justify-content:center; padding:9px 15px; border:1px solid var(--border); border-radius:999px; background:rgba(255,255,255,.045); color:var(--muted); font-size:.88rem; transition:.2s; cursor:pointer; }
+    .nav-link:hover,.logout:hover { border-color:rgba(30,215,96,.45); background:rgba(30,215,96,.08); color:var(--text); }
+    .logout { border-color:transparent; background:var(--accent); color:#04130a; font-weight:700; }
+    .logout:hover { background:#45e77b; color:#04130a; }
+    main { padding:52px 0 78px; }
+    .heading { margin-bottom:30px; }
+    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    h1,h2 { font-family:var(--font-head); line-height:1.2; letter-spacing:-.035em; }
+    h1 { margin-top:9px; font-size:clamp(2rem,5vw,3rem); }
+    .heading p { margin-top:10px; color:var(--muted); }
+    .button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; margin-top:18px; padding:10px 18px; border-radius:999px; background:var(--accent); color:#04130a; font-weight:700; transition:transform .2s; }
+    .button:hover { transform:translateY(-2px); }
+    .music-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:22px; }
+    .music-card { display:flex; flex-direction:column; align-items:center; overflow:hidden; padding:26px; border:1px solid var(--border); border-radius:24px; background:radial-gradient(circle at 50% 20%,rgba(139,92,246,.12),transparent 46%),linear-gradient(155deg,rgba(255,255,255,.055),rgba(255,255,255,.018)),var(--surface); box-shadow:0 18px 50px rgba(0,0,0,.2); transition:transform .25s,border-color .25s,box-shadow .25s; }
+    .music-card:hover { transform:translateY(-5px); border-color:rgba(30,215,96,.35); box-shadow:0 24px 60px rgba(0,0,0,.3); }
+    .disc-wrap { width:min(230px,72vw); aspect-ratio:1; display:grid; place-items:center; margin:8px 0 24px; border-radius:50%; background:radial-gradient(circle,rgba(30,215,96,.14),rgba(139,92,246,.12) 55%,transparent 70%); }
+    .disc { position:relative; width:88%; height:88%; display:grid; place-items:center; overflow:hidden; border:1px solid rgba(255,255,255,.12); border-radius:50%; background:repeating-radial-gradient(circle,#101017 0 3px,#1a1a24 4px 5px),#11111b; box-shadow:0 20px 46px rgba(0,0,0,.48),inset 0 0 28px rgba(255,255,255,.05); }
+    .disc::before { content:""; position:absolute; inset:5%; border:1px solid rgba(255,255,255,.08); border-radius:50%; }
+    .disc-label { position:relative; z-index:1; width:34%; aspect-ratio:1; display:grid; place-items:center; border:5px solid #11111b; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--purple),var(--pink)); color:#07100a; font-size:1.35rem; box-shadow:0 0 24px rgba(30,215,96,.22); }
+    .music-card.is-playing .disc { animation:spin 8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .track-info { width:100%; text-align:center; }
+    .track-info h2 { overflow:hidden; font-size:1.22rem; text-overflow:ellipsis; white-space:nowrap; }
+    .track-info h2 a:hover { color:var(--accent); }
+    .artist-name { margin-top:5px; color:var(--muted); font-size:.9rem; }
+    audio { display:block; width:100%; height:42px; margin-top:20px; accent-color:var(--accent); }
+    .empty-state { padding:44px 24px; border:1px dashed rgba(255,255,255,.18); border-radius:22px; background:rgba(255,255,255,.025); text-align:center; }
+    .empty-icon { width:58px; height:58px; display:grid; place-items:center; margin:0 auto 15px; border-radius:18px; background:rgba(30,215,96,.12); color:var(--accent); font-size:1.7rem; }
+    .empty-state h2 { font-size:1.35rem; }
+    .empty-state p { margin-top:8px; color:var(--muted); }
+    @media (max-width:760px) {
+      .nav-inner { flex-wrap:wrap; padding:12px 0; }
+      .nav-links { width:100%; justify-content:flex-end; gap:7px; }
+      .nav-link,.logout { min-height:38px; padding:7px 11px; font-size:.8rem; }
+    }
+    @media (max-width:520px) { main { padding-top:36px; } .music-card { padding:22px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
 </head>
+
 <body>
-  <h1><%= title %></h1>
+  <nav class="nav" aria-label="Artist navigation">
+    <div class="container nav-inner">
+      <a href="/artist/dashboard" class="brand" aria-label="TuneShelf artist dashboard">
+        <span class="brand-mark" aria-hidden="true">♫</span>TuneShelf
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="/api/music/list" aria-current="page">My music</a>
+        <a class="nav-link" href="/api/music/upload">Upload music</a>
+        <form action="/api/auth/logout" method="post">
+          <button class="logout" type="submit">Log out</button>
+        </form>
+      </div>
+    </div>
+  </nav>
 
-  <% if (musics.length === 0) { %>
-    <p>Abhi aapne koi music upload nahi kiya.</p>
-  <% } else { %>
-    <ul>
-      <% musics.forEach((music) => { %>
-        <li>
-          <h2><%= music.title %></h2>
-          <audio controls src="<%= music.uri %>">
-            Your browser does not support audio playback.
-          </audio>
-        </li>
-      <% }) %>
-    </ul>
-  <% } %>
+  <main class="container">
+    <header class="heading">
+      <span class="eyebrow">Artist catalogue</span>
+      <h1><%= title %></h1>
+      <p>Your uploaded tracks, ready to listen to or open for details.</p>
+      <a class="button" href="/api/music/upload">Upload another song <span aria-hidden="true">↑</span></a>
+    </header>
 
-  <p><a href="/api/music/upload">Upload another song</a></p>
-  <p><a href="/artist/dashboard">Back to dashboard</a></p>
+    <% if (musics.length === 0) { %>
+      <section class="empty-state">
+        <div class="empty-icon" aria-hidden="true">♫</div>
+        <h2>No songs uploaded yet</h2>
+        <p>Upload your first track and it will appear here.</p>
+      </section>
+    <% } else { %>
+      <section class="music-grid" aria-label="Your uploaded music">
+        <% musics.forEach((music) => { %>
+          <article class="music-card">
+            <div class="disc-wrap" aria-hidden="true">
+              <div class="disc"><span class="disc-label">♫</span></div>
+            </div>
+            <div class="track-info">
+              <h2><a href="/api/music/<%= music._id %>"><%= music.title %></a></h2>
+              <p class="artist-name">Your track</p>
+            </div>
+            <audio controls preload="none" src="<%= music.uri %>">
+              Your browser does not support audio playback.
+            </audio>
+          </article>
+        <% }) %>
+      </section>
+    <% } %>
+  </main>
+
+  <script>
+    const musicCards = document.querySelectorAll(".music-card");
+    const audioPlayers = document.querySelectorAll(".music-card audio");
+
+    audioPlayers.forEach((audio) => {
+      const card = audio.closest(".music-card");
+      audio.addEventListener("play", () => {
+        audioPlayers.forEach((otherAudio) => {
+          if (otherAudio !== audio) otherAudio.pause();
+        });
+        musicCards.forEach((otherCard) => otherCard.classList.remove("is-playing"));
+        card.classList.add("is-playing");
+      });
+      ["pause", "ended"].forEach((eventName) => {
+        audio.addEventListener(eventName, () => {
+          if (audio.paused || audio.ended) card.classList.remove("is-playing");
+        });
+      });
+    });
+  </script>
 </body>
+
 </html>
